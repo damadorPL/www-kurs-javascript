@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ćwiczenie 10 - Delegacja zdarzeń (rozwiązanie)</title>
+  </head>
+  <body>
+    <ul id="notes">
+      <li data-id="a1">
+        <span>Kup kawę</span>
+        <button type="button" data-action="pin">Przypnij</button>
+        <button type="button" data-action="delete">Usuń</button>
+      </li>
+    </ul>
+    <script type="module">
+      import { attachNotesDelegation } from './index.js';
+      const notes = document.querySelector('#notes');
+      attachNotesDelegation(notes, (msg) => console.log(msg));
+    </script>
+  </body>
+</html>
