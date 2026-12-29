@@ -35,9 +35,12 @@ describe('exercises - Kurs JavaScript', () => {
   it('03: createCounter and debounce', async () => {
     const c = createCounter(10);
     assert.equal(c.inc(), 11);
+    assert.equal(c.inc(5), 16);
+    assert.equal(c.value(), 16);
     const calls = [];
     const logQuery = debounce((q) => calls.push(q), 25);
     logQuery('n');
+    logQuery('no');
     logQuery('node');
     await new Promise((r) => setTimeout(r, 60));
     assert.deepEqual(calls, ['node']);
@@ -55,19 +58,34 @@ describe('exercises - Kurs JavaScript', () => {
     const updated = addBookmark(initial, 'js', 'https://nodejs.org');
     assert.equal(initial.folders.js.length, 1);
     assert.equal(updated.folders.js.length, 2);
+    const created = addBookmark(initial, 'css', 'https://web.dev');
+    assert.equal(initial.folders.css, undefined);
+    assert.deepEqual(created.folders.css, ['https://web.dev']);
   });
 
   it('06: loadPort', () => {
     assert.equal(loadPort('{"port":3000}'), 3000);
     assert.throws(
       () => loadPort('{bad}'),
-      (err) => err instanceof ConfigError && err.key === 'json' && err.cause instanceof SyntaxError
+      (err) =>
+        err instanceof ConfigError &&
+        err.key === 'json' &&
+        err.message === 'nieprawidłowy JSON konfiguracji' &&
+        err.cause instanceof SyntaxError
+    );
+    assert.throws(
+      () => loadPort('{"port":"3000"}'),
+      (err) => err instanceof ConfigError && err.key === 'port'
     );
   });
 
   it('07: runWithTimeout', async () => {
     const fast = await runWithTimeout((sig) => simulatedStep('cache', 15, sig), 150);
     assert.equal(fast, 'cache done');
+    await assert.rejects(
+      () => runWithTimeout((sig) => simulatedStep('slow-api', 200, sig), 35),
+      (err) => err.name === 'TimeoutError'
+    );
   });
 
   it('08: summarizeBatch', async () => {
@@ -95,10 +113,21 @@ describe('exercises - Kurs JavaScript', () => {
     );
     const notes = document.querySelector('#notes');
     const logs = [];
-    attachNotesDelegation(notes, (msg) => logs.push(msg));
+    const detach = attachNotesDelegation(notes, (msg) => logs.push(msg));
     notes.querySelector('button[data-action="pin"]').click();
     assert.equal(notes.querySelector('li[data-id="a1"]').classList.contains('pinned'), true);
     notes.querySelector('button[data-action="delete"]').click();
     assert.equal(notes.querySelector('li[data-id="a1"]'), null);
+    const dynamicItem = document.createElement('li');
+    dynamicItem.dataset.id = 'a2';
+    dynamicItem.innerHTML = '<span>Napisz testy</span><button data-action="pin">Przypnij</button><button data-action="delete">Usuń</button>';
+    notes.append(dynamicItem);
+    dynamicItem.querySelector('button[data-action="pin"]').click();
+    assert.equal(dynamicItem.classList.contains('pinned'), true);
+    assert.deepEqual(logs, ['notatka a1 przypięta: true', 'notatka a1 usunięta', 'notatka a2 przypięta: true']);
+    detach();
+    dynamicItem.querySelector('button[data-action="delete"]').click();
+    assert.notEqual(notes.querySelector('li[data-id="a2"]'), null);
+    assert.equal(logs.length, 3);
   });
 });

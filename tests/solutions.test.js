@@ -127,7 +127,16 @@ describe('solutions - Kurs JavaScript', () => {
     assert.equal(notes.querySelector('li[data-id="a1"]').classList.contains('pinned'), true);
     notes.querySelector('button[data-action="delete"]').click();
     assert.equal(notes.querySelector('li[data-id="a1"]'), null);
-    assert.deepEqual(logs, ['notatka a1 przypięta: true', 'notatka a1 usunięta']);
+    const dynamicItem = document.createElement('li');
+    dynamicItem.dataset.id = 'a2';
+    dynamicItem.innerHTML = '<span>Napisz testy</span><button data-action="pin">Przypnij</button><button data-action="delete">Usuń</button>';
+    notes.append(dynamicItem);
+    dynamicItem.querySelector('button[data-action="pin"]').click();
+    assert.equal(dynamicItem.classList.contains('pinned'), true);
+    assert.deepEqual(logs, ['notatka a1 przypięta: true', 'notatka a1 usunięta', 'notatka a2 przypięta: true']);
     detach();
+    dynamicItem.querySelector('button[data-action="delete"]').click();
+    assert.notEqual(notes.querySelector('li[data-id="a2"]'), null);
+    assert.equal(logs.length, 3);
   });
 });
