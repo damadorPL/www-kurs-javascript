@@ -11,7 +11,7 @@ export async function summarizeBatch(jobs) {
     if (result.status === 'fulfilled') {
       ok.push(name);
     } else {
-      failed.push(`${name}: ${result.reason.message}`);
+      failed.push(`${name}: ${result.reason?.message ?? String(result.reason)}`);
     }
   });
 

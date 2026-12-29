@@ -71,9 +71,11 @@ describe('exercises - Kurs JavaScript', () => {
   });
 
   it('08: summarizeBatch', async () => {
+    const billingRejection = Promise.reject(new Error('503'));
+    billingRejection.catch(() => {});
     const report = await summarizeBatch([
       ['users', Promise.resolve(12)],
-      ['billing', Promise.reject(new Error('503'))],
+      ['billing', billingRejection],
     ]);
     assert.deepEqual(report, { ok: ['users'], failed: ['billing: 503'] });
   });

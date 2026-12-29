@@ -7,16 +7,16 @@ export class ConfigError extends Error {
 }
 
 export function loadPort(raw) {
+  let data;
   try {
-    const data = JSON.parse(raw);
-    if (!Number.isInteger(data.port)) {
-      throw new ConfigError('port', 'port musi być liczbą całkowitą');
-    }
-    return data.port;
+    data = JSON.parse(raw);
   } catch (err) {
-    if (err instanceof ConfigError) throw err;
     throw new ConfigError('json', 'nieprawidłowy JSON konfiguracji', {
       cause: err,
     });
   }
+  if (!data || typeof data !== 'object' || !Number.isInteger(data.port) || data.port < 1 || data.port > 65535) {
+    throw new ConfigError('port', 'port musi być liczbą całkowitą z zakresu 1-65535');
+  }
+  return data.port;
 }
